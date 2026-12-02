@@ -1,6 +1,6 @@
 @import 'tailwindcss';
 
-@import "tw-animate-css";
+@import 'tw-animate-css';
 
 @source '../views';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
@@ -142,7 +142,7 @@
     }
 
     body {
-        @apply bg-background text-foreground overflow-x-hidden;
+        @apply overflow-x-hidden bg-background text-foreground;
     }
 }
 
@@ -154,4 +154,98 @@
     .site-section {
         @apply py-16 md:py-24;
     }
+}
+
+@keyframes gym-fade-up {
+    from {
+        opacity: 0;
+        transform: translateY(18px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes gym-image-enter {
+    from {
+        opacity: 0.6;
+        transform: scale(1.055);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.gym-hero-item {
+    animation: gym-fade-up 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.gym-hero-item:nth-child(2) {
+    animation-delay: 100ms;
+}
+
+.gym-hero-item:nth-child(3) {
+    animation-delay: 180ms;
+}
+
+.gym-hero-item:nth-child(4) {
+    animation-delay: 260ms;
+}
+
+.gym-hero-item:nth-child(5) {
+    animation-delay: 340ms;
+}
+
+.gym-hero-photo img {
+    animation: gym-image-enter 1.2s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.gym-reveal {
+    opacity: 0;
+    transform: translateY(22px);
+    transition:
+        opacity 650ms cubic-bezier(0.2, 0.7, 0.2, 1),
+        transform 650ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.gym-reveal.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.gym-stagger > .gym-reveal:nth-child(2) {
+    transition-delay: 90ms;
+}
+
+.gym-stagger > .gym-reveal:nth-child(3) {
+    transition-delay: 180ms;
+}
+
+.gym-stagger > .gym-reveal:nth-child(4) {
+    transition-delay: 270ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .gym-hero-item,
+    .gym-hero-photo img {
+        animation: none;
+    }
+
+    .gym-reveal {
+        opacity: 1;
+        transform: none;
+        transition: none;
+    }
+
+    html {
+        scroll-behavior: auto;
+    }
+}
+
+html:has(.gym-hero-copy) {
+    scroll-behavior: smooth;
 }

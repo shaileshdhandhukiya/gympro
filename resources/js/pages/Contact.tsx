@@ -1,10 +1,16 @@
-import { Mail, Phone, MapPin } from 'lucide-react';
-import FrontendNav from '@/components/FrontendNav';
 import FrontendFooter from '@/components/FrontendFooter';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import FrontendNav from '@/components/FrontendNav';
+import { Button } from '@/components/ui/button';
+import {
+    Card,
+    CardContent,
+    CardDescription,
+    CardHeader,
+    CardTitle,
+} from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Button } from '@/components/ui/button';
+import { ArrowRight, Mail, MapPin, Phone } from 'lucide-react';
 import { useState } from 'react';
 
 export default function Contact() {
@@ -27,99 +33,174 @@ export default function Contact() {
     };
 
     return (
-        <div className="min-h-screen bg-background flex flex-col">
-            <FrontendNav />
+        <div className="flex min-h-screen flex-col bg-[#faf9f5] text-[#111] dark:bg-[#111] dark:text-white">
+            <FrontendNav variant="gym" />
 
-            {/* Hero Section */}
-            <section className="bg-gradient-to-b from-primary/10 to-transparent py-12 md:py-16">
-                <div className="container mx-auto px-4 text-center">
-                    <h1 className="text-3xl md:text-5xl font-bold mb-4 tracking-tight">Get in Touch</h1>
-                    <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-                        We're here to help. Contact us with any questions or feedback.
-                    </p>
+            <section className="relative isolate overflow-hidden border-b border-[#111]/10 bg-[#faf9f5] dark:border-white/10 dark:bg-[#111]">
+                <div aria-hidden="true" className="pointer-events-none absolute -right-28 -top-40 h-[420px] w-[420px] rounded-full border-[72px] border-[#e8590c]/10 dark:border-[#e8590c]/15" />
+                <div className="site-container relative grid items-center gap-10 py-14 md:grid-cols-[1fr_0.8fr] md:py-20">
+                    <div className="max-w-2xl">
+                        <p className="gym-hero-item mb-5 flex items-center gap-3 text-xs font-bold tracking-[0.2em] text-[#e8590c] uppercase">
+                            <span className="h-px w-8 bg-[#e8590c]" />
+                            We would love to hear from you
+                        </p>
+                        <h1 className="gym-hero-item text-4xl leading-[1.05] font-semibold tracking-tight text-[#111] sm:text-5xl md:text-6xl dark:text-white">
+                            Let&apos;s talk about
+                            <span className="block text-[#e8590c]">your next move.</span>
+                        </h1>
+                        <p className="gym-hero-item mt-5 max-w-xl text-base leading-7 text-[#5f6368] sm:text-lg dark:text-white/65">
+                            New to training or ready for a change? Tell us what you are looking for and we will help you find a good place to start.
+                        </p>
+                    </div>
+
+                    <div className="gym-hero-item rounded-xl border border-black/5 bg-white p-6 shadow-sm sm:p-8 dark:border-white/10 dark:bg-[#1b1b1b]">
+                        <p className="text-xs font-bold tracking-[0.18em] text-[#e8590c] uppercase">First time here?</p>
+                        <h2 className="mt-3 text-2xl font-semibold tracking-tight text-[#111] dark:text-white">Your first visit is on us.</h2>
+                        <p className="mt-3 text-sm leading-6 text-[#5f6368] dark:text-white/65">
+                            Come see the gym, meet a coach, and ask us anything. No pressure, just a friendly introduction.
+                        </p>
+                        <a
+                            href="#contact-form"
+                            className="mt-6 inline-flex h-10 items-center justify-center rounded-md bg-[#e8590c] px-4 text-sm font-medium text-white transition-colors hover:bg-[#ca4c0a] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e8590c]"
+                        >
+                            Send us a message <ArrowRight className="ml-2 h-4 w-4" />
+                        </a>
+                    </div>
                 </div>
             </section>
 
-            <div className="container mx-auto px-4 py-12 md:py-16 max-w-6xl flex-1">
-                <div className="grid md:grid-cols-2 gap-8 md:gap-12">
-                    {/* Contact Information */}
-                    <div className="space-y-6">
-                        <h2 className="text-2xl md:text-3xl font-bold">Contact Information</h2>
-                        <div className="space-y-4">
-                            <div className="flex items-start gap-4 p-4 rounded-lg border bg-card hover:shadow-md transition-shadow">
-                                <Mail className="h-6 w-6 mt-1 flex-shrink-0 text-primary" />
+            <main className="site-container flex-1 py-14 md:py-20">
+                <div className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-14">
+                    <section>
+                        <div className="mb-7">
+                            <p className="mb-3 text-xs font-bold tracking-[0.2em] text-[#e8590c] uppercase">
+                                Contact information
+                            </p>
+                            <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
+                                We&apos;re easy to reach.
+                            </h2>
+                            <p className="mt-3 max-w-md text-sm leading-6 text-[#5f6368] dark:text-white/65">
+                                Ask about memberships, training, or your first visit. Our team will help you find the right next step.
+                            </p>
+                        </div>
+
+                        <div className="space-y-3">
+                            <div className="flex items-start gap-4 rounded-xl border border-black/5 bg-white p-5 transition-shadow hover:shadow-md dark:border-white/10 dark:bg-[#1b1b1b]">
+                                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#fff0e8] text-[#e8590c] dark:bg-[#e8590c]/15">
+                                    <Mail className="h-5 w-5" />
+                                </span>
                                 <div>
-                                    <h3 className="font-semibold text-lg">Email</h3>
-                                    <p className="text-muted-foreground">info@gympro.com</p>
-                                    <p className="text-sm text-muted-foreground mt-1">We'll respond within 24 hours</p>
+                                    <h3 className="font-semibold">Email us</h3>
+                                    <a href="mailto:info@gympro.com" className="mt-1 inline-block text-sm text-[#5f6368] transition-colors hover:text-[#e8590c] dark:text-white/70 dark:hover:text-[#ff9a68]">
+                                        info@gympro.com
+                                    </a>
+                                    <p className="mt-1 text-xs text-[#7b8085] dark:text-white/50">We&apos;ll respond within 24 hours</p>
                                 </div>
                             </div>
-                            <div className="flex items-start gap-4 p-4 rounded-lg border bg-card hover:shadow-md transition-shadow">
-                                <Phone className="h-6 w-6 mt-1 flex-shrink-0 text-primary" />
+
+                            <div className="flex items-start gap-4 rounded-xl border border-black/5 bg-white p-5 transition-shadow hover:shadow-md dark:border-white/10 dark:bg-[#1b1b1b]">
+                                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#fff0e8] text-[#e8590c] dark:bg-[#e8590c]/15">
+                                    <Phone className="h-5 w-5" />
+                                </span>
                                 <div>
-                                    <h3 className="font-semibold text-lg">Phone</h3>
-                                    <p className="text-muted-foreground">+1 234 567 890</p>
-                                    <p className="text-sm text-muted-foreground mt-1">Mon-Fri, 9AM-6PM EST</p>
+                                    <h3 className="font-semibold">Call us</h3>
+                                    <a href="tel:+1234567890" className="mt-1 inline-block text-sm text-[#5f6368] transition-colors hover:text-[#e8590c] dark:text-white/70 dark:hover:text-[#ff9a68]">
+                                        +1 234 567 890
+                                    </a>
+                                    <p className="mt-1 text-xs text-[#7b8085] dark:text-white/50">Mon–Fri, 9 AM–6 PM</p>
                                 </div>
                             </div>
-                            <div className="flex items-start gap-4 p-4 rounded-lg border bg-card hover:shadow-md transition-shadow">
-                                <MapPin className="h-6 w-6 mt-1 flex-shrink-0 text-primary" />
+
+                            <div className="flex items-start gap-4 rounded-xl border border-black/5 bg-white p-5 transition-shadow hover:shadow-md dark:border-white/10 dark:bg-[#1b1b1b]">
+                                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#fff0e8] text-[#e8590c] dark:bg-[#e8590c]/15">
+                                    <MapPin className="h-5 w-5" />
+                                </span>
                                 <div>
-                                    <h3 className="font-semibold text-lg">Address</h3>
-                                    <p className="text-muted-foreground">123 Fitness Street</p>
-                                    <p className="text-muted-foreground">Gym City, GC 12345</p>
+                                    <h3 className="font-semibold">Visit the gym</h3>
+                                    <p className="mt-1 text-sm text-[#5f6368] dark:text-white/70">123 Fitness Street</p>
+                                    <p className="text-sm text-[#5f6368] dark:text-white/70">Gym City, GC 12345</p>
                                 </div>
                             </div>
                         </div>
-                    </div>
+                    </section>
 
-                    {/* Contact Form */}
-                    <div>
-                        <Card>
-                            <CardHeader>
-                                <CardTitle className="text-2xl md:text-3xl">Send us a Message</CardTitle>
+                    <section>
+                        <Card id="contact-form" className="scroll-mt-24 overflow-hidden rounded-xl border-black/5 bg-white shadow-sm dark:border-white/10 dark:bg-[#1b1b1b]">
+                            <CardHeader className="border-b border-black/5 px-6 py-6 sm:px-8 dark:border-white/10">
+                                <p className="text-xs font-bold tracking-[0.2em] text-[#e8590c] uppercase">We&apos;re listening</p>
+                                <CardTitle className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
+                                    Send us a message
+                                </CardTitle>
+                                <CardDescription className="text-[#5f6368] dark:text-white/60">
+                                    Share a few details and we&apos;ll get back to you soon.
+                                </CardDescription>
                             </CardHeader>
-                            <CardContent>
-                                <form onSubmit={handleSubmit} className="space-y-4">
-                                    <div className="grid sm:grid-cols-2 gap-4">
-                                        <Input
-                                            placeholder="Your Name"
-                                            name="name"
-                                            value={formData.name}
-                                            onChange={handleChange}
-                                            required
-                                        />
-                                        <Input
-                                            type="email"
-                                            placeholder="Your Email"
-                                            name="email"
-                                            value={formData.email}
-                                            onChange={handleChange}
-                                            required
-                                        />
+                            <CardContent className="px-6 py-6 sm:px-8">
+                                <form onSubmit={handleSubmit} className="space-y-5">
+                                    <div className="grid gap-5 sm:grid-cols-2">
+                                        <label className="block space-y-2 text-sm font-medium">
+                                            Your name
+                                            <Input
+                                                id="contact-name"
+                                                placeholder="Name"
+                                                name="name"
+                                                value={formData.name}
+                                                onChange={handleChange}
+                                                className="mt-2 bg-[#faf9f5] dark:border-white/10 dark:bg-[#111]"
+                                                required
+                                            />
+                                        </label>
+                                        <label className="block space-y-2 text-sm font-medium">
+                                            Email address
+                                            <Input
+                                                id="contact-email"
+                                                type="email"
+                                                placeholder="you@example.com"
+                                                name="email"
+                                                value={formData.email}
+                                                onChange={handleChange}
+                                                className="mt-2 bg-[#faf9f5] dark:border-white/10 dark:bg-[#111]"
+                                                required
+                                            />
+                                        </label>
                                     </div>
-                                    <Input
-                                        placeholder="Subject"
-                                        name="subject"
-                                        value={formData.subject}
-                                        onChange={handleChange}
-                                        required
-                                    />
-                                    <Textarea
-                                        placeholder="Your Message"
-                                        name="message"
-                                        value={formData.message}
-                                        onChange={handleChange}
-                                        rows={5}
-                                        required
-                                    />
-                                    <Button type="submit" className="w-full">Send Message</Button>
+                                    <label className="block space-y-2 text-sm font-medium">
+                                        What can we help with?
+                                        <Input
+                                            id="contact-subject"
+                                            placeholder="Membership, classes, your first visit..."
+                                            name="subject"
+                                            value={formData.subject}
+                                            onChange={handleChange}
+                                            className="mt-2 bg-[#faf9f5] dark:border-white/10 dark:bg-[#111]"
+                                            required
+                                        />
+                                    </label>
+                                    <label className="block space-y-2 text-sm font-medium">
+                                        Your message
+                                        <Textarea
+                                            id="contact-message"
+                                            placeholder="Tell us a little about what you're looking for"
+                                            name="message"
+                                            value={formData.message}
+                                            onChange={handleChange}
+                                            rows={5}
+                                            className="mt-2 resize-y bg-[#faf9f5] dark:border-white/10 dark:bg-[#111]"
+                                            required
+                                        />
+                                    </label>
+                                    <Button type="submit" className="h-11 w-full bg-[#e8590c] text-white transition-colors hover:bg-[#ca4c0a]">
+                                        Send message <ArrowRight className="ml-2 h-4 w-4" />
+                                    </Button>
+                                    <p className="text-center text-xs text-[#7b8085] dark:text-white/50">
+                                        We&apos;ll only use your details to respond to your inquiry.
+                                    </p>
                                 </form>
                             </CardContent>
                         </Card>
-                    </div>
+                    </section>
                 </div>
-            </div>
+            </main>
 
             <FrontendFooter />
         </div>

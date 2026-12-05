@@ -33,7 +33,7 @@ class TrainerController extends Controller
 
         $trainers = $this->trainerService->getTrainers($filters);
 
-        return Inertia::render('Trainers/Index', [
+        return Inertia::render('trainers/Index', [
             'trainers' => $trainers,
             'stats' => [
                 'total' => \App\Models\Trainer::count(),

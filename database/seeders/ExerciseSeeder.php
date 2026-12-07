@@ -12,14 +12,14 @@ class ExerciseSeeder extends Seeder
 {
     public function run(): void
     {
-        Exercise::truncate();
-        
         // Get first user or create one
         $user = User::first();
         if (!$user) {
             $this->command->error('No users found. Please create a user first.');
             return;
         }
+
+        $this->seedCommonExercises($user);
         
         $jsonUrl = 'https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/dist/exercises.json';
         
@@ -46,6 +46,10 @@ class ExerciseSeeder extends Seeder
                     'status' => 'active',
                 ];
 
+                if (Exercise::where('name', $data['name'])->exists()) {
+                    continue;
+                }
+
                 // Download images
                 if (!empty($exercise['id'])) {
                     $imagePath = $this->downloadImage($exercise['id'], 0);
@@ -59,13 +63,56 @@ class ExerciseSeeder extends Seeder
                     }
                 }
 
-                Exercise::create($data);
+                Exercise::firstOrCreate(['name' => $data['name']], $data);
                 $count++;
             }
 
             $this->command->info("Successfully seeded {$count} exercises optimized for small gym.");
         } catch (\Exception $e) {
             $this->command->error('Error: ' . $e->getMessage());
+        }
+    }
+
+    private function seedCommonExercises(User $user): void
+    {
+        $exercises = [
+            ['name' => 'Push-Up', 'muscle_group' => 'Chest', 'category' => 'Strength'],
+            ['name' => 'Dumbbell Bench Press', 'muscle_group' => 'Chest', 'category' => 'Strength'],
+            ['name' => 'Incline Dumbbell Press', 'muscle_group' => 'Chest', 'category' => 'Strength'],
+            ['name' => 'Cable Chest Fly', 'muscle_group' => 'Chest', 'category' => 'Strength'],
+            ['name' => 'Lat Pulldown', 'muscle_group' => 'Back', 'category' => 'Strength'],
+            ['name' => 'Seated Cable Row', 'muscle_group' => 'Back', 'category' => 'Strength'],
+            ['name' => 'Dumbbell Row', 'muscle_group' => 'Back', 'category' => 'Strength'],
+            ['name' => 'Back Extension', 'muscle_group' => 'Back', 'category' => 'Strength'],
+            ['name' => 'Bodyweight Squat', 'muscle_group' => 'Legs', 'category' => 'Strength'],
+            ['name' => 'Leg Press', 'muscle_group' => 'Legs', 'category' => 'Strength'],
+            ['name' => 'Romanian Deadlift', 'muscle_group' => 'Legs', 'category' => 'Strength'],
+            ['name' => 'Walking Lunge', 'muscle_group' => 'Legs', 'category' => 'Strength'],
+            ['name' => 'Dumbbell Shoulder Press', 'muscle_group' => 'Shoulders', 'category' => 'Strength'],
+            ['name' => 'Lateral Raise', 'muscle_group' => 'Shoulders', 'category' => 'Strength'],
+            ['name' => 'Face Pull', 'muscle_group' => 'Shoulders', 'category' => 'Strength'],
+            ['name' => 'Dumbbell Bicep Curl', 'muscle_group' => 'Arms', 'category' => 'Strength'],
+            ['name' => 'Triceps Pushdown', 'muscle_group' => 'Arms', 'category' => 'Strength'],
+            ['name' => 'Hammer Curl', 'muscle_group' => 'Arms', 'category' => 'Strength'],
+            ['name' => 'Plank', 'muscle_group' => 'Core', 'category' => 'Strength'],
+            ['name' => 'Crunch', 'muscle_group' => 'Core', 'category' => 'Strength'],
+            ['name' => 'Dead Bug', 'muscle_group' => 'Core', 'category' => 'Strength'],
+            ['name' => 'Bicycle Crunch', 'muscle_group' => 'Core', 'category' => 'Strength'],
+            ['name' => 'Treadmill Walk', 'muscle_group' => 'Cardio', 'category' => 'Cardio'],
+            ['name' => 'Stationary Bike', 'muscle_group' => 'Cardio', 'category' => 'Cardio'],
+            ['name' => 'Jump Rope', 'muscle_group' => 'Cardio', 'category' => 'Cardio'],
+            ['name' => 'Elliptical Trainer', 'muscle_group' => 'Cardio', 'category' => 'Cardio'],
+        ];
+
+        foreach ($exercises as $exercise) {
+            Exercise::firstOrCreate(
+                ['name' => $exercise['name']],
+                [
+                    ...$exercise,
+                    'created_by' => $user->id,
+                    'difficulty' => 'beginner',
+                ]
+            );
         }
     }
 

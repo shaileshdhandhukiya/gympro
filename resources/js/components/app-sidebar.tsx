@@ -94,6 +94,12 @@ const navSections = [
                 permission: 'view_exercises',
             },
             {
+                title: 'Workout plans',
+                href: '/workout-plans',
+                icon: Dumbbell,
+                permission: 'view_workouts',
+            },
+            {
                 title: 'Equipment',
                 href: '/equipment',
                 icon: Wrench,

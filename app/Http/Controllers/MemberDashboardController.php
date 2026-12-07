@@ -6,12 +6,51 @@ use App\Models\Member;
 use App\Models\Subscription;
 use App\Models\Attendance;
 use App\Models\Payment;
+use App\Models\WorkoutPlan;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Carbon\Carbon;
 
 class MemberDashboardController extends Controller
 {
+    public function weeklyWorkoutPlan()
+    {
+        $member = Member::where('user_id', auth()->id())->firstOrFail();
+
+        $plan = WorkoutPlan::query()
+            ->where('member_id', $member->id)
+            ->where(function ($query): void {
+                $query->whereNull('starts_on')
+                    ->orWhereDate('starts_on', '<=', Carbon::today());
+            })
+            ->orderByDesc('starts_on')
+            ->orderByDesc('id')
+            ->with(['days.exercises.exercise'])
+            ->first();
+
+        if (!$plan) {
+            return response()->json(['message' => 'No current workout plan found.'], 404);
+        }
+
+        return response()->json([
+            'name' => $plan->name,
+            'days' => $plan->days->map(fn ($day) => [
+                'day' => $day->day_of_week,
+                'type' => $day->type,
+                'title' => $day->title,
+                'focus' => $day->focus,
+                'exercises' => $day->exercises->map(fn ($item) => [
+                    'order' => $item->position,
+                    'name' => $item->exercise->name,
+                    'sets' => $item->sets,
+                    'reps' => $item->reps,
+                    'weight_kg' => $item->weight_kg,
+                    'rest_sec' => $item->rest_seconds,
+                ])->values(),
+            ])->values(),
+        ]);
+    }
+
     public function index()
     {
         // Check if user has member role

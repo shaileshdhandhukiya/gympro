@@ -17,6 +17,7 @@ use App\Http\Controllers\SettingController;
 use App\Http\Controllers\SubscriptionController;
 use App\Http\Controllers\TrainerController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\WorkoutPlanController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use Laravel\Fortify\Features;
@@ -49,6 +50,9 @@ Route::middleware(['auth', 'verified', 'throttle:60,1'])->group(function () {
     Route::get('member/attendance', [MemberDashboardController::class, 'attendance'])->name('member.attendance');
     Route::get('member/orders', [MemberDashboardController::class, 'orders'])->name('member.orders');
     Route::get('member/plans', [MemberPlanController::class, 'index'])->name('member.plans');
+    Route::get('member/workout-plan', [MemberDashboardController::class, 'weeklyWorkoutPlan'])
+        ->middleware('can:view_member_dashboard')
+        ->name('member.workout-plan');
     Route::get('member/plans/{plan}/checkout', [\App\Http\Controllers\PhonePePaymentController::class, 'checkout'])->name('member.plans.checkout');
     Route::get('member/plans/{plan}/pay', [\App\Http\Controllers\PhonePePaymentController::class, 'initiatePayment'])->name('member.plans.pay');
     // Browser return after payment — read-only, shows status only
@@ -80,6 +84,13 @@ Route::middleware(['auth', 'verified', 'throttle:60,1'])->group(function () {
     Route::resource('expenses', ExpenseController::class)->except(['show', 'create', 'edit']);
     Route::resource('exercises', ExerciseController::class)->except(['show', 'create', 'edit']);
     Route::patch('exercises/{exercise}/toggle-status', [ExerciseController::class, 'toggleStatus'])->name('exercises.toggle-status');
+    Route::middleware('can:view_workouts')->get('workout-plans', [WorkoutPlanController::class, 'index'])->name('workout-plans.index');
+    Route::middleware('can:create_workouts')->get('workout-plans/create', [WorkoutPlanController::class, 'create'])->name('workout-plans.create');
+    Route::middleware('can:create_workouts')->post('workout-plans', [WorkoutPlanController::class, 'store'])->name('workout-plans.store');
+    Route::middleware('can:create_workouts')->post('workout-plans/{workoutPlan}/duplicate', [WorkoutPlanController::class, 'duplicate'])->name('workout-plans.duplicate');
+    Route::middleware('can:edit_workouts')->get('workout-plans/{workoutPlan}/edit', [WorkoutPlanController::class, 'edit'])->name('workout-plans.edit');
+    Route::middleware('can:edit_workouts')->put('workout-plans/{workoutPlan}', [WorkoutPlanController::class, 'update'])->name('workout-plans.update');
+    Route::middleware('can:delete_workouts')->delete('workout-plans/{workoutPlan}', [WorkoutPlanController::class, 'destroy'])->name('workout-plans.destroy');
     Route::resource('equipment', EquipmentController::class)->except(['show', 'create', 'edit']);
     
     Route::get('reports', [ReportController::class, 'index'])->name('reports.index');

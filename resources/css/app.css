@@ -144,6 +144,14 @@
     body {
         @apply overflow-x-hidden bg-background text-foreground;
     }
+
+    /* Prevent Radix UI scroll-lock from shifting the layout when
+       dropdowns/dialogs open (e.g. theme toggle). The scrollbar gap is
+       already handled by overflow-x-hidden so the margin compensation
+       is not needed and causes a visible horizontal shake. */
+    body[data-scroll-locked] {
+        margin-right: 0 !important;
+    }
 }
 
 @layer components {

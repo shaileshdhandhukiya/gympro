@@ -212,3 +212,57 @@ export interface Exercise {
     created_at: string;
     updated_at: string;
 }
+
+export interface WorkoutPlanExerciseDraft {
+    exercise_id: number;
+    exercise_name: string;
+    position: number;
+    sets: number | string;
+    reps: string;
+    weight_kg: number | string;
+    rest_seconds: number | string;
+}
+
+export interface WorkoutPlanDayDraft {
+    day_of_week: number;
+    type: 'workout' | 'rest';
+    title: string;
+    focus: string;
+    exercises: WorkoutPlanExerciseDraft[];
+}
+
+export interface WorkoutPlanDraft {
+    id: number;
+    name: string;
+    member_id: number | null;
+    starts_on: string | null;
+    days: WorkoutPlanDayDraft[];
+}
+
+export interface WorkoutPlanForm {
+    name: string;
+    member_id: number | null;
+    starts_on: string;
+    days: WorkoutPlanDayDraft[];
+}
+
+export interface WorkoutPlanLibraryExercise {
+    id: number;
+    name: string;
+    muscle_group: string;
+}
+
+export interface WorkoutPlanMemberOption {
+    id: number;
+    name: string;
+    email: string;
+}
+
+export interface WorkoutPlanListItem {
+    id: number;
+    name: string;
+    member: { name: string } | null;
+    workout_days_count: number;
+    starts_on: string | null;
+    updated_at: string;
+}

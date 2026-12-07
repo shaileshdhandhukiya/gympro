@@ -39,6 +39,11 @@ class Member extends Model
         return $this->hasMany(Subscription::class);
     }
 
+    public function workoutPlans(): HasMany
+    {
+        return $this->hasMany(WorkoutPlan::class);
+    }
+
     // Accessor for convenience - access member name via $member->name
     public function getNameAttribute(): ?string
     {

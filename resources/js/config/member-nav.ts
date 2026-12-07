@@ -1,5 +1,12 @@
-import { LayoutGrid, Calendar, ShoppingCart, User, Receipt } from 'lucide-react';
 import { type NavItem } from '@/types';
+import {
+    Calendar,
+    Dumbbell,
+    LayoutGrid,
+    Receipt,
+    ShoppingCart,
+    User,
+} from 'lucide-react';
 
 export const memberNavItems: NavItem[] = [
     {
@@ -11,6 +18,11 @@ export const memberNavItems: NavItem[] = [
         title: 'My Attendance',
         href: '/member/attendance',
         icon: Calendar,
+    },
+    {
+        title: 'My plan',
+        href: '/member/my-plan',
+        icon: Dumbbell,
     },
     {
         title: 'My Orders',

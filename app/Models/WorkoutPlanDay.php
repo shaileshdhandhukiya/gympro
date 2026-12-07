@@ -25,4 +25,9 @@ class WorkoutPlanDay extends Model
     {
         return $this->hasMany(WorkoutPlanExercise::class, 'plan_day_id')->orderBy('position');
     }
+
+    public function workoutLogs(): HasMany
+    {
+        return $this->hasMany(WorkoutLog::class, 'workout_plan_day_id');
+    }
 }

@@ -7,6 +7,7 @@ use App\Models\Member;
 use App\Models\Role;
 use App\Models\User;
 use App\Models\WorkoutPlan;
+use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
@@ -14,6 +15,7 @@ use Tests\TestCase;
 class WorkoutPlanTest extends TestCase
 {
     private User $admin;
+
     private Exercise $exercise;
 
     protected function setUp(): void
@@ -21,7 +23,7 @@ class WorkoutPlanTest extends TestCase
         parent::setUp();
 
         $this->createTestSchema();
-        $this->seed(\Database\Seeders\RolePermissionSeeder::class);
+        $this->seed(RolePermissionSeeder::class);
         $this->admin = User::factory()->create();
         $this->admin->roles()->attach(Role::where('name', 'Admin')->firstOrFail()->id);
         $this->exercise = Exercise::create([
@@ -126,43 +128,108 @@ class WorkoutPlanTest extends TestCase
 
     public function test_member_can_read_only_their_current_week_plan(): void
     {
-        $memberUser = User::factory()->create();
-        $memberUser->roles()->attach(Role::where('name', 'Member')->firstOrFail()->id);
-        $member = Member::create([
-            'user_id' => $memberUser->id,
-            'gender' => 'other',
-            'date_of_birth' => '1990-01-01',
-            'join_date' => '2025-01-01',
-            'status' => 'active',
-        ]);
+        [$memberUser, $member] = $this->createMemberAccount();
+        [, $otherMember] = $this->createMemberAccount();
         $plan = $this->createPlan($member->id);
+        $otherPlan = $this->createPlan($otherMember->id);
+        $otherPlan->update(['name' => 'Another member plan']);
 
         $response = $this->actingAs($memberUser)->getJson(route('member.workout-plan'));
 
         $response->assertOk()
             ->assertJsonPath('name', $plan->name)
-            ->assertJsonPath('days.0.day', 1)
+            ->assertJsonPath('starts_on', null)
+            ->assertJsonPath('days.0.day_of_week', 1)
             ->assertJsonPath('days.0.type', 'workout')
+            ->assertJsonPath('days.0.estimated_minutes', 5.3)
             ->assertJsonPath('days.0.exercises.0.name', $this->exercise->name)
-            ->assertJsonPath('days.0.exercises.0.rest_sec', 60);
+            ->assertJsonPath('days.0.exercises.0.rest_sec', 60)
+            ->assertJsonMissing(['name' => 'Another member plan']);
     }
 
-    public function test_member_without_a_current_plan_gets_not_found(): void
+    public function test_member_without_a_current_plan_gets_null(): void
     {
-        $memberUser = User::factory()->create();
-        $memberUser->roles()->attach(Role::where('name', 'Member')->firstOrFail()->id);
-        Member::create([
-            'user_id' => $memberUser->id,
-            'gender' => 'other',
-            'date_of_birth' => '1990-01-01',
-            'join_date' => '2025-01-01',
-            'status' => 'active',
+        [$memberUser] = $this->createMemberAccount();
+
+        $this->actingAs($memberUser)
+            ->getJson(route('member.workout-plan'))
+            ->assertOk()
+            ->assertContent('null');
+    }
+
+    public function test_member_can_save_a_finished_workout(): void
+    {
+        [$memberUser, $member] = $this->createMemberAccount();
+        $plan = $this->createPlan($member->id);
+        $day = $plan->days()->where('day_of_week', 1)->firstOrFail();
+        $planExercise = $day->exercises()->firstOrFail();
+
+        $this->actingAs($memberUser)
+            ->postJson(route('member.workout-logs.store'), [
+                'workout_plan_day_id' => $day->id,
+                'duration_seconds' => 180,
+                'sets' => [
+                    [
+                        'plan_exercise_id' => $planExercise->id,
+                        'set_number' => 1,
+                        'reps' => 9,
+                        'weight_kg' => 12.5,
+                    ],
+                    [
+                        'plan_exercise_id' => $planExercise->id,
+                        'set_number' => 2,
+                        'reps' => 8,
+                        'weight_kg' => 12.5,
+                    ],
+                ],
+            ])
+            ->assertCreated()
+            ->assertJsonPath('duration_seconds', 180);
+
+        $this->assertDatabaseHas('workout_logs', [
+            'member_id' => $member->id,
+            'workout_plan_day_id' => $day->id,
+            'duration_seconds' => 180,
+        ]);
+        $this->assertDatabaseHas('workout_log_sets', [
+            'plan_exercise_id' => $planExercise->id,
+            'set_number' => 1,
+            'reps' => 9,
+            'weight_kg' => 12.5,
         ]);
 
         $this->actingAs($memberUser)
             ->getJson(route('member.workout-plan'))
-            ->assertNotFound()
-            ->assertJsonPath('message', 'No current workout plan found.');
+            ->assertJsonPath('completed_days.0', 1)
+            ->assertJsonPath('completed_summaries.0.total_sets', 2)
+            ->assertJsonPath('completed_summaries.0.total_volume_kg', 212.5)
+            ->assertJsonPath('completed_summaries.0.duration_seconds', 180);
+    }
+
+    public function test_member_cannot_log_a_day_from_another_members_plan(): void
+    {
+        [$memberUser, $member] = $this->createMemberAccount();
+        [, $otherMember] = $this->createMemberAccount();
+        $this->createPlan($member->id);
+        $otherPlan = $this->createPlan($otherMember->id);
+        $otherDay = $otherPlan->days()->where('day_of_week', 1)->firstOrFail();
+        $otherExercise = $otherDay->exercises()->firstOrFail();
+
+        $this->actingAs($memberUser)
+            ->postJson(route('member.workout-logs.store'), [
+                'workout_plan_day_id' => $otherDay->id,
+                'duration_seconds' => 120,
+                'sets' => [[
+                    'plan_exercise_id' => $otherExercise->id,
+                    'set_number' => 1,
+                    'reps' => 10,
+                    'weight_kg' => 0,
+                ]],
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('workout_plan_day_id');
+
+        $this->assertDatabaseCount('workout_logs', 0);
     }
 
     public function test_user_without_workout_permission_cannot_access_admin_routes(): void
@@ -185,6 +252,22 @@ class WorkoutPlanTest extends TestCase
             'join_date' => '2025-01-01',
             'status' => 'active',
         ]);
+    }
+
+    private function createMemberAccount(): array
+    {
+        $user = User::factory()->create();
+        $user->roles()->attach(Role::where('name', 'Member')->firstOrFail()->id);
+
+        $member = Member::create([
+            'user_id' => $user->id,
+            'gender' => 'other',
+            'date_of_birth' => '1990-01-01',
+            'join_date' => '2025-01-01',
+            'status' => 'active',
+        ]);
+
+        return [$user, $member];
     }
 
     private function createPlan(?int $memberId = null): WorkoutPlan
@@ -250,6 +333,8 @@ class WorkoutPlanTest extends TestCase
     {
         Schema::disableForeignKeyConstraints();
         foreach ([
+            'workout_log_sets',
+            'workout_logs',
             'workout_plan_exercises',
             'workout_plan_days',
             'workout_plans',
@@ -345,7 +430,9 @@ class WorkoutPlanTest extends TestCase
             $table->timestamps();
         });
 
-        $migration = require base_path('database/migrations/2026_12_07_000000_create_workout_plan_tables.php');
-        $migration->up();
+        $planMigration = require base_path('database/migrations/2026_12_07_000000_create_workout_plan_tables.php');
+        $planMigration->up();
+        $logMigration = require base_path('database/migrations/2026_12_07_000001_create_workout_log_tables.php');
+        $logMigration->up();
     }
 }

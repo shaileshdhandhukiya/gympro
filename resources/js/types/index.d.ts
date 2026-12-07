@@ -169,7 +169,14 @@ export interface Expense {
     title: string;
     description: string | null;
     amount: string;
-    category: 'equipment' | 'maintenance' | 'utilities' | 'salaries' | 'rent' | 'marketing' | 'other';
+    category:
+        | 'equipment'
+        | 'maintenance'
+        | 'utilities'
+        | 'salaries'
+        | 'rent'
+        | 'marketing'
+        | 'other';
     expense_date: string;
     payment_method: 'cash' | 'card' | 'upi' | 'bank_transfer';
     receipt: string | null;
@@ -265,4 +272,41 @@ export interface WorkoutPlanListItem {
     workout_days_count: number;
     starts_on: string | null;
     updated_at: string;
+}
+
+export interface MemberWorkoutExercise {
+    id: number;
+    order: number;
+    name: string;
+    muscle_group: string;
+    sets: number;
+    reps: string;
+    weight_kg: number;
+    rest_sec: number;
+}
+
+export interface MemberWorkoutDay {
+    id: number;
+    day_of_week: number;
+    type: 'workout' | 'rest';
+    title: string;
+    focus: string | null;
+    estimated_minutes: number;
+    exercises: MemberWorkoutExercise[];
+}
+
+export interface MemberWorkoutPlan {
+    name: string;
+    starts_on: string | null;
+    days: MemberWorkoutDay[];
+    completed_days: number[];
+    completed_summaries: MemberWorkoutSummary[];
+}
+
+export interface MemberWorkoutSummary {
+    day_of_week: number;
+    total_sets: number;
+    total_volume_kg: number;
+    duration_seconds: number | null;
+    completed_at: string;
 }

@@ -53,6 +53,12 @@ Route::middleware(['auth', 'verified', 'throttle:60,1'])->group(function () {
     Route::get('member/workout-plan', [MemberDashboardController::class, 'weeklyWorkoutPlan'])
         ->middleware('can:view_member_dashboard')
         ->name('member.workout-plan');
+    Route::get('member/my-plan', [MemberDashboardController::class, 'myPlan'])
+        ->middleware('can:view_member_dashboard')
+        ->name('member.my-plan');
+    Route::post('member/workout-logs', [MemberDashboardController::class, 'storeWorkoutLog'])
+        ->middleware('can:view_member_dashboard')
+        ->name('member.workout-logs.store');
     Route::get('member/plans/{plan}/checkout', [\App\Http\Controllers\PhonePePaymentController::class, 'checkout'])->name('member.plans.checkout');
     Route::get('member/plans/{plan}/pay', [\App\Http\Controllers\PhonePePaymentController::class, 'initiatePayment'])->name('member.plans.pay');
     // Browser return after payment — read-only, shows status only
@@ -92,14 +98,14 @@ Route::middleware(['auth', 'verified', 'throttle:60,1'])->group(function () {
     Route::middleware('can:edit_workouts')->put('workout-plans/{workoutPlan}', [WorkoutPlanController::class, 'update'])->name('workout-plans.update');
     Route::middleware('can:delete_workouts')->delete('workout-plans/{workoutPlan}', [WorkoutPlanController::class, 'destroy'])->name('workout-plans.destroy');
     Route::resource('equipment', EquipmentController::class)->except(['show', 'create', 'edit']);
-    
+
     Route::get('reports', [ReportController::class, 'index'])->name('reports.index');
     Route::get('reports/export', [ReportController::class, 'export'])->name('reports.export');
-    
+
     Route::middleware('can:view_roles')->group(function () {
         Route::get('roles', [RoleController::class, 'index'])->name('roles.index');
     });
-    
+
     Route::middleware('can:create_roles')->post('roles', [RoleController::class, 'store'])->name('roles.store');
     Route::middleware('can:edit_roles')->put('roles/{role}', [RoleController::class, 'update'])->name('roles.update');
     Route::middleware('can:delete_roles')->delete('roles/{role}', [RoleController::class, 'destroy'])->name('roles.destroy');

@@ -8,11 +8,15 @@ return new class extends Migration
 {
     public function up(): void
     {
-        DB::statement("ALTER TABLE subscriptions MODIFY COLUMN status ENUM('pending', 'active', 'expired', 'cancelled') NOT NULL DEFAULT 'pending'");
+        Schema::table('subscriptions', function (Blueprint $table) {
+            $table->enum('status', ['pending', 'active', 'expired', 'cancelled'])->default('pending')->change();
+        });
     }
 
     public function down(): void
     {
-        DB::statement("ALTER TABLE subscriptions MODIFY COLUMN status ENUM('active', 'expired', 'cancelled') NOT NULL DEFAULT 'active'");
+        Schema::table('subscriptions', function (Blueprint $table) {
+            $table->enum('status', ['active', 'expired', 'cancelled'])->default('active')->change();
+        });
     }
 };

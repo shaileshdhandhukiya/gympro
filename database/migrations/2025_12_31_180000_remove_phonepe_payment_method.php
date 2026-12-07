@@ -8,11 +8,15 @@ return new class extends Migration
 {
     public function up(): void
     {
-        DB::statement("ALTER TABLE payments MODIFY COLUMN payment_method ENUM('cash', 'card', 'upi', 'bank_transfer') NOT NULL");
+        Schema::table('payments', function (Blueprint $table) {
+            $table->enum('payment_method', ['cash', 'card', 'upi', 'bank_transfer'])->change();
+        });
     }
 
     public function down(): void
     {
-        DB::statement("ALTER TABLE payments MODIFY COLUMN payment_method ENUM('cash', 'card', 'upi', 'bank_transfer', 'phonepe') NOT NULL");
+        Schema::table('payments', function (Blueprint $table) {
+            $table->enum('payment_method', ['cash', 'card', 'upi', 'bank_transfer', 'phonepe'])->change();
+        });
     }
 };

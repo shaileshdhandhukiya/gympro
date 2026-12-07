@@ -15,7 +15,9 @@ return new class extends Migration
         });
 
         // Update payment_type enum values
-        DB::statement("ALTER TABLE payments MODIFY COLUMN payment_type ENUM('plan', 'admission', 'renewal') DEFAULT 'plan'");
+        Schema::table('payments', function (Blueprint $table) {
+            $table->enum('payment_type', ['plan', 'admission', 'renewal'])->default('plan')->change();
+        });
 
         // Drop foreign key for member_id
         Schema::table('payments', function (Blueprint $table) {
@@ -42,6 +44,8 @@ return new class extends Migration
             $table->dropColumn('payment_source');
         });
 
-        DB::statement("ALTER TABLE payments MODIFY COLUMN payment_type ENUM('subscription', 'admission', 'other') DEFAULT 'subscription'");
+        Schema::table('payments', function (Blueprint $table) {
+            $table->enum('payment_type', ['subscription', 'admission', 'other'])->default('subscription')->change();
+        });
     }
 };

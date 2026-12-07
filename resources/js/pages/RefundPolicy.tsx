@@ -1,46 +1,64 @@
-import { Link } from '@inertiajs/react';
-import FrontendNav from '@/components/FrontendNav';
 import FrontendFooter from '@/components/FrontendFooter';
+import FrontendNav from '@/components/FrontendNav';
+import { RotateCcw } from 'lucide-react';
+
+const sections = [
+    {
+        title: 'Refund Eligibility',
+        body: 'Refunds are available within 7 days of purchase for unused memberships only.',
+    },
+    {
+        title: 'Processing Time',
+        body: 'Approved refunds will be processed within 7–10 business days to the original payment method.',
+    },
+    {
+        title: 'Non-Refundable Items',
+        body: 'Admission fees, personal training sessions, and promotional memberships are non-refundable.',
+    },
+    {
+        title: 'How to Request',
+        body: 'Contact our support team at info@gympro.com with your membership details to request a refund.',
+    },
+];
 
 export default function RefundPolicy() {
     return (
-        <div className="min-h-screen bg-background flex flex-col">
-            <FrontendNav />
+        <div className="flex min-h-screen flex-col overflow-x-clip bg-[#faf9f5] text-[#111]">
+            <FrontendNav variant="gym" />
 
-            {/* Hero Section */}
-            <section className="bg-gradient-to-b from-primary/10 to-transparent py-12 md:py-16">
-                <div className="container mx-auto px-4 text-center">
-                    <h1 className="text-3xl md:text-5xl font-bold mb-4 tracking-tight">Refund Policy</h1>
-                    <p className="text-lg text-muted-foreground max-w-2xl mx-auto">Understand our refund process and eligibility requirements.</p>
+            <section className="border-b border-black/5 bg-[#f1f1ef]">
+                <div className="site-container py-14 md:py-20">
+                    <div className="flex items-center gap-3 mb-4">
+                        <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#fff0e8] text-[#e8590c]">
+                            <RotateCcw className="h-5 w-5" />
+                        </span>
+                        <p className="text-xs font-bold tracking-[0.2em] text-[#e8590c] uppercase">Legal</p>
+                    </div>
+                    <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">Refund Policy</h1>
+                    <p className="mt-4 max-w-xl text-base leading-7 text-[#5f6368]">
+                        Understand our refund process and eligibility requirements.
+                    </p>
+                    <p className="mt-3 text-sm text-[#5f6368]">Last updated: {new Date().toLocaleDateString()}</p>
                 </div>
             </section>
 
-            <div className="container mx-auto px-4 py-8 md:py-12 max-w-4xl flex-1">
-                <h1 className="text-3xl md:text-4xl font-bold mb-4 md:mb-6">Refund Policy</h1>
-                <p className="text-sm md:text-base text-muted-foreground mb-6 md:mb-8">Last updated: {new Date().toLocaleDateString()}</p>
-
-                <div className="space-y-6 text-sm md:text-base">
-                    <section>
-                        <h2 className="text-xl md:text-2xl font-semibold mb-3">Refund Eligibility</h2>
-                        <p className="text-muted-foreground leading-relaxed">Refunds are available within 7 days of purchase for unused memberships only.</p>
-                    </section>
-
-                    <section>
-                        <h2 className="text-xl md:text-2xl font-semibold mb-3">Processing Time</h2>
-                        <p className="text-muted-foreground leading-relaxed">Approved refunds will be processed within 7-10 business days to the original payment method.</p>
-                    </section>
-
-                    <section>
-                        <h2 className="text-xl md:text-2xl font-semibold mb-3">Non-Refundable Items</h2>
-                        <p className="text-muted-foreground leading-relaxed">Admission fees, personal training sessions, and promotional memberships are non-refundable.</p>
-                    </section>
-
-                    <section>
-                        <h2 className="text-xl md:text-2xl font-semibold mb-3">How to Request</h2>
-                        <p className="text-muted-foreground leading-relaxed">Contact our support team at info@gympro.com with your membership details to request a refund.</p>
-                    </section>
+            <main className="site-container site-section flex-1">
+                <div className="mx-auto max-w-3xl divide-y divide-black/10 border-y border-black/10">
+                    {sections.map((s, i) => (
+                        <div key={i} className="py-8">
+                            <div className="flex items-start gap-4">
+                                <span className="pt-0.5 text-xs font-bold tracking-widest text-[#e8590c]">
+                                    {String(i + 1).padStart(2, '0')}
+                                </span>
+                                <div>
+                                    <h2 className="text-xl font-semibold">{s.title}</h2>
+                                    <p className="mt-3 text-sm leading-7 text-[#5f6368]">{s.body}</p>
+                                </div>
+                            </div>
+                        </div>
+                    ))}
                 </div>
-            </div>
+            </main>
 
             <FrontendFooter />
         </div>

@@ -44,6 +44,10 @@ class HandleInertiaRequests extends Middleware
             'name' => config('app.name'),
             'appName' => Setting::get('app_name', config('app.name')),
             'quote' => ['message' => trim($message), 'author' => trim($author)],
+            'flash' => [
+                'success' => session('success'),
+                'error'   => session('error'),
+            ],
             'settings' => [
                 'business_name'    => Setting::get('business_name', ''),
                 'business_email'   => Setting::get('business_email', ''),

@@ -133,7 +133,6 @@ export default function Landing() {
                     <div className="site-container grid min-h-[620px] items-center gap-10 py-10 md:grid-cols-[0.88fr_1.12fr] md:gap-8 md:py-14">
                         <div className="gym-hero-copy relative z-10 py-8 md:py-12">
                             <div className="gym-hero-item mb-7 inline-flex items-center gap-2 text-xs font-bold tracking-[0.2em] text-[#e8590c] uppercase">
-                                <span className="h-px w-8 bg-[#e8590c]" />
                                 Your neighborhood gym
                             </div>
                             <h1 className="gym-hero-item max-w-xl text-[52px] leading-[0.98] font-semibold tracking-[-0.06em] sm:text-6xl lg:text-[76px]">

@@ -32,6 +32,7 @@ Route::get('/terms-of-service', fn() => inertia('TermsOfService'));
 Route::get('/refund-policy', fn() => inertia('RefundPolicy'));
 Route::get('/about', fn() => inertia('About'));
 Route::get('/contact', fn() => inertia('Contact'));
+Route::post('/contact', [\App\Http\Controllers\ContactController::class, 'store'])->name('contact.store')->middleware('throttle:5,1');
 
 // PhonePe server-to-server webhook — POST only, no auth, no CSRF.
 // Rate-limited to 30 requests/min per IP to prevent webhook replay attacks.

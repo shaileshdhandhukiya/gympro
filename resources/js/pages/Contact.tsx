@@ -11,28 +11,23 @@ import {
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { SharedData } from '@/types';
-import { usePage } from '@inertiajs/react';
-import { ArrowRight, Mail, MapPin, Phone } from 'lucide-react';
-import { useState } from 'react';
+import { useForm, usePage } from '@inertiajs/react';
+import { ArrowRight, CheckCircle2, Mail, MapPin, Phone } from 'lucide-react';
 
 export default function Contact() {
-    const { settings } = usePage<SharedData>().props;
-    const [formData, setFormData] = useState({
+    const { settings, flash } = usePage<SharedData & { flash: { success?: string; error?: string } }>().props;
+
+    const { data, setData, post, processing, errors, reset } = useForm({
         name: '',
         email: '',
+        phone: '',
         subject: '',
         message: '',
     });
 
-    const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-        const { name, value } = e.target;
-        setFormData(prev => ({ ...prev, [name]: value }));
-    };
-
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        // Handle form submission here
-        console.log('Form submitted:', formData);
+        post('/contact', { onSuccess: () => reset() });
     };
 
     return (
@@ -150,61 +145,85 @@ export default function Contact() {
                                 </CardDescription>
                             </CardHeader>
                             <CardContent className="px-6 py-6 sm:px-8">
+                                {flash?.success && (
+                                    <div className="mb-5 flex items-center gap-3 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800 dark:border-green-800/40 dark:bg-green-900/20 dark:text-green-400">
+                                        <CheckCircle2 className="h-4 w-4 shrink-0" />
+                                        {flash.success}
+                                    </div>
+                                )}
+                                {flash?.error && (
+                                    <div className="mb-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-800/40 dark:bg-red-900/20 dark:text-red-400">
+                                        {flash.error}
+                                    </div>
+                                )}
                                 <form onSubmit={handleSubmit} className="space-y-5">
                                     <div className="grid gap-5 sm:grid-cols-2">
-                                        <label className="block space-y-2 text-sm font-medium">
+                                        <label className="block text-sm font-medium">
                                             Your name
                                             <Input
-                                                id="contact-name"
                                                 placeholder="Name"
-                                                name="name"
-                                                value={formData.name}
-                                                onChange={handleChange}
+                                                value={data.name}
+                                                onChange={(e) => setData('name', e.target.value)}
                                                 className="mt-2 bg-[#faf9f5] dark:border-white/10 dark:bg-[#111]"
                                                 required
                                             />
+                                            {errors.name && <p className="mt-1 text-xs text-red-500">{errors.name}</p>}
                                         </label>
-                                        <label className="block space-y-2 text-sm font-medium">
+                                        <label className="block text-sm font-medium">
                                             Email address
                                             <Input
-                                                id="contact-email"
                                                 type="email"
                                                 placeholder="you@example.com"
-                                                name="email"
-                                                value={formData.email}
-                                                onChange={handleChange}
+                                                value={data.email}
+                                                onChange={(e) => setData('email', e.target.value)}
                                                 className="mt-2 bg-[#faf9f5] dark:border-white/10 dark:bg-[#111]"
                                                 required
                                             />
+                                            {errors.email && <p className="mt-1 text-xs text-red-500">{errors.email}</p>}
                                         </label>
                                     </div>
-                                    <label className="block space-y-2 text-sm font-medium">
-                                        What can we help with?
-                                        <Input
-                                            id="contact-subject"
-                                            placeholder="Membership, classes, your first visit..."
-                                            name="subject"
-                                            value={formData.subject}
-                                            onChange={handleChange}
-                                            className="mt-2 bg-[#faf9f5] dark:border-white/10 dark:bg-[#111]"
-                                            required
-                                        />
-                                    </label>
-                                    <label className="block space-y-2 text-sm font-medium">
+                                    <div className="grid gap-5 sm:grid-cols-2">
+                                        <label className="block text-sm font-medium">
+                                            Phone number <span className="font-normal text-[#7b8085]">(optional)</span>
+                                            <Input
+                                                type="tel"
+                                                placeholder="+91 98765 43210"
+                                                value={data.phone}
+                                                onChange={(e) => setData('phone', e.target.value)}
+                                                className="mt-2 bg-[#faf9f5] dark:border-white/10 dark:bg-[#111]"
+                                            />
+                                            {errors.phone && <p className="mt-1 text-xs text-red-500">{errors.phone}</p>}
+                                        </label>
+                                        <label className="block text-sm font-medium">
+                                            What can we help with?
+                                            <Input
+                                                placeholder="Membership, classes, your first visit..."
+                                                value={data.subject}
+                                                onChange={(e) => setData('subject', e.target.value)}
+                                                className="mt-2 bg-[#faf9f5] dark:border-white/10 dark:bg-[#111]"
+                                                required
+                                            />
+                                            {errors.subject && <p className="mt-1 text-xs text-red-500">{errors.subject}</p>}
+                                        </label>
+                                    </div>
+                                    <label className="block text-sm font-medium">
                                         Your message
                                         <Textarea
-                                            id="contact-message"
                                             placeholder="Tell us a little about what you're looking for"
-                                            name="message"
-                                            value={formData.message}
-                                            onChange={handleChange}
+                                            value={data.message}
+                                            onChange={(e) => setData('message', e.target.value)}
                                             rows={5}
                                             className="mt-2 resize-y bg-[#faf9f5] dark:border-white/10 dark:bg-[#111]"
                                             required
                                         />
+                                        {errors.message && <p className="mt-1 text-xs text-red-500">{errors.message}</p>}
                                     </label>
-                                    <Button type="submit" className="h-11 w-full bg-[#e8590c] text-white transition-colors hover:bg-[#ca4c0a]">
-                                        Send message <ArrowRight className="ml-2 h-4 w-4" />
+                                    <Button
+                                        type="submit"
+                                        disabled={processing}
+                                        className="h-11 w-full bg-[#e8590c] text-white transition-colors hover:bg-[#ca4c0a] disabled:opacity-60"
+                                    >
+                                        {processing ? 'Sending…' : <>Send message <ArrowRight className="ml-2 h-4 w-4" /></>}
                                     </Button>
                                     <p className="text-center text-xs text-[#7b8085] dark:text-white/50">
                                         We&apos;ll only use your details to respond to your inquiry.

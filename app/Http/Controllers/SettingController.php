@@ -30,6 +30,10 @@ class SettingController extends Controller
             'business_website' => 'nullable|url|max:255',
             'timezone' => 'required|string',
             'date_format' => 'required|string',
+            'social_facebook' => 'nullable|url|max:255',
+            'social_instagram' => 'nullable|url|max:255',
+            'social_twitter' => 'nullable|url|max:255',
+            'social_linkedin' => 'nullable|url|max:255',
         ]);
 
         if ($request->hasFile('app_logo')) {

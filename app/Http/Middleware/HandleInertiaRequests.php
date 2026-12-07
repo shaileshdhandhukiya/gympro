@@ -44,6 +44,16 @@ class HandleInertiaRequests extends Middleware
             'name' => config('app.name'),
             'appName' => Setting::get('app_name', config('app.name')),
             'quote' => ['message' => trim($message), 'author' => trim($author)],
+            'settings' => [
+                'business_name'    => Setting::get('business_name', ''),
+                'business_email'   => Setting::get('business_email', ''),
+                'business_phone'   => Setting::get('business_phone', ''),
+                'business_address' => Setting::get('business_address', ''),
+                'social_facebook'  => Setting::get('social_facebook', ''),
+                'social_instagram' => Setting::get('social_instagram', ''),
+                'social_twitter'   => Setting::get('social_twitter', ''),
+                'social_linkedin'  => Setting::get('social_linkedin', ''),
+            ],
             'auth' => [
                 'user' => $request->user() ? $request->user()->load('roles') : null,
                 'permissions' => $request->user()?->getAllPermissions() ?? [],

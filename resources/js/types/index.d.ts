@@ -29,6 +29,16 @@ export interface SharedData {
     quote: { message: string; author: string };
     auth: Auth;
     sidebarOpen: boolean;
+    settings: {
+        business_name: string;
+        business_email: string;
+        business_phone: string;
+        business_address: string;
+        social_facebook: string;
+        social_instagram: string;
+        social_twitter: string;
+        social_linkedin: string;
+    };
     [key: string]: unknown;
 }
 

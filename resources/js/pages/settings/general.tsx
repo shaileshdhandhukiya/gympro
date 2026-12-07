@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from 'sonner';
+import { Facebook, Instagram, Linkedin, Twitter } from 'lucide-react';
 import { type BreadcrumbItem } from '@/types';
 
 const breadcrumbs: BreadcrumbItem[] = [
@@ -34,6 +35,10 @@ export default function General({ settings }: Props) {
         business_website: settings.business_website || '',
         timezone: settings.timezone || 'Asia/Kolkata',
         date_format: settings.date_format || 'd/m/Y',
+        social_facebook: settings.social_facebook || '',
+        social_instagram: settings.social_instagram || '',
+        social_twitter: settings.social_twitter || '',
+        social_linkedin: settings.social_linkedin || '',
     });
 
     const submit: FormEventHandler = (e) => {
@@ -155,6 +160,67 @@ export default function General({ settings }: Props) {
                                     value={data.business_website}
                                     onChange={(e) => setData('business_website', e.target.value)}
                                 />
+                            </div>
+                        </CardContent>
+                    </Card>
+
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Social Media</CardTitle>
+                            <CardDescription>Links shown in the website footer</CardDescription>
+                        </CardHeader>
+                        <CardContent className="grid gap-4 md:grid-cols-2">
+                            <div className="space-y-2">
+                                <Label htmlFor="social_facebook" className="flex items-center gap-2">
+                                    <Facebook className="h-4 w-4" /> Facebook
+                                </Label>
+                                <Input
+                                    id="social_facebook"
+                                    type="url"
+                                    placeholder="https://facebook.com/yourpage"
+                                    value={data.social_facebook}
+                                    onChange={(e) => setData('social_facebook', e.target.value)}
+                                />
+                                {errors.social_facebook && <p className="text-sm text-destructive">{errors.social_facebook}</p>}
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="social_instagram" className="flex items-center gap-2">
+                                    <Instagram className="h-4 w-4" /> Instagram
+                                </Label>
+                                <Input
+                                    id="social_instagram"
+                                    type="url"
+                                    placeholder="https://instagram.com/yourpage"
+                                    value={data.social_instagram}
+                                    onChange={(e) => setData('social_instagram', e.target.value)}
+                                />
+                                {errors.social_instagram && <p className="text-sm text-destructive">{errors.social_instagram}</p>}
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="social_twitter" className="flex items-center gap-2">
+                                    <Twitter className="h-4 w-4" /> Twitter / X
+                                </Label>
+                                <Input
+                                    id="social_twitter"
+                                    type="url"
+                                    placeholder="https://twitter.com/yourpage"
+                                    value={data.social_twitter}
+                                    onChange={(e) => setData('social_twitter', e.target.value)}
+                                />
+                                {errors.social_twitter && <p className="text-sm text-destructive">{errors.social_twitter}</p>}
+                            </div>
+                            <div className="space-y-2">
+                                <Label htmlFor="social_linkedin" className="flex items-center gap-2">
+                                    <Linkedin className="h-4 w-4" /> LinkedIn
+                                </Label>
+                                <Input
+                                    id="social_linkedin"
+                                    type="url"
+                                    placeholder="https://linkedin.com/company/yourpage"
+                                    value={data.social_linkedin}
+                                    onChange={(e) => setData('social_linkedin', e.target.value)}
+                                />
+                                {errors.social_linkedin && <p className="text-sm text-destructive">{errors.social_linkedin}</p>}
                             </div>
                         </CardContent>
                     </Card>

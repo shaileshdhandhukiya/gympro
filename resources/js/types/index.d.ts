@@ -38,6 +38,7 @@ export interface SharedData {
         social_instagram: string;
         social_twitter: string;
         social_linkedin: string;
+        google_maps_embed: string;
     };
     [key: string]: unknown;
 }

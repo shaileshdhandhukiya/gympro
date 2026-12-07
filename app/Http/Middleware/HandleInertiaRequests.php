@@ -53,6 +53,7 @@ class HandleInertiaRequests extends Middleware
                 'social_instagram' => Setting::get('social_instagram', ''),
                 'social_twitter'   => Setting::get('social_twitter', ''),
                 'social_linkedin'  => Setting::get('social_linkedin', ''),
+                'google_maps_embed' => Setting::get('google_maps_embed', ''),
             ],
             'auth' => [
                 'user' => $request->user() ? $request->user()->load('roles') : null,

@@ -34,6 +34,7 @@ class SettingController extends Controller
             'social_instagram' => 'nullable|url|max:255',
             'social_twitter' => 'nullable|url|max:255',
             'social_linkedin' => 'nullable|url|max:255',
+            'google_maps_embed' => 'nullable|url|max:1000',
         ]);
 
         if ($request->hasFile('app_logo')) {

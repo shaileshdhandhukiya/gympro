@@ -10,10 +10,13 @@ import {
 } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { SharedData } from '@/types';
+import { usePage } from '@inertiajs/react';
 import { ArrowRight, Mail, MapPin, Phone } from 'lucide-react';
 import { useState } from 'react';
 
 export default function Contact() {
+    const { settings } = usePage<SharedData>().props;
     const [formData, setFormData] = useState({
         name: '',
         email: '',
@@ -91,9 +94,13 @@ export default function Contact() {
                                 </span>
                                 <div>
                                     <h3 className="font-semibold">Email us</h3>
-                                    <a href="mailto:info@gympro.com" className="mt-1 inline-block text-sm text-[#5f6368] transition-colors hover:text-[#e8590c] dark:text-white/70 dark:hover:text-[#ff9a68]">
-                                        info@gympro.com
-                                    </a>
+                                    {settings.business_email ? (
+                                        <a href={`mailto:${settings.business_email}`} className="mt-1 inline-block text-sm text-[#5f6368] transition-colors hover:text-[#e8590c] dark:text-white/70 dark:hover:text-[#ff9a68]">
+                                            {settings.business_email}
+                                        </a>
+                                    ) : (
+                                        <p className="mt-1 text-sm text-[#5f6368] dark:text-white/70">Not set</p>
+                                    )}
                                     <p className="mt-1 text-xs text-[#7b8085] dark:text-white/50">We&apos;ll respond within 24 hours</p>
                                 </div>
                             </div>
@@ -104,9 +111,13 @@ export default function Contact() {
                                 </span>
                                 <div>
                                     <h3 className="font-semibold">Call us</h3>
-                                    <a href="tel:+1234567890" className="mt-1 inline-block text-sm text-[#5f6368] transition-colors hover:text-[#e8590c] dark:text-white/70 dark:hover:text-[#ff9a68]">
-                                        +1 234 567 890
-                                    </a>
+                                    {settings.business_phone ? (
+                                        <a href={`tel:${settings.business_phone}`} className="mt-1 inline-block text-sm text-[#5f6368] transition-colors hover:text-[#e8590c] dark:text-white/70 dark:hover:text-[#ff9a68]">
+                                            {settings.business_phone}
+                                        </a>
+                                    ) : (
+                                        <p className="mt-1 text-sm text-[#5f6368] dark:text-white/70">Not set</p>
+                                    )}
                                     <p className="mt-1 text-xs text-[#7b8085] dark:text-white/50">Mon–Fri, 9 AM–6 PM</p>
                                 </div>
                             </div>
@@ -117,8 +128,11 @@ export default function Contact() {
                                 </span>
                                 <div>
                                     <h3 className="font-semibold">Visit the gym</h3>
-                                    <p className="mt-1 text-sm text-[#5f6368] dark:text-white/70">123 Fitness Street</p>
-                                    <p className="text-sm text-[#5f6368] dark:text-white/70">Gym City, GC 12345</p>
+                                    {settings.business_address ? (
+                                        <p className="mt-1 text-sm text-[#5f6368] dark:text-white/70">{settings.business_address}</p>
+                                    ) : (
+                                        <p className="mt-1 text-sm text-[#5f6368] dark:text-white/70">Not set</p>
+                                    )}
                                 </div>
                             </div>
                         </div>
@@ -201,6 +215,29 @@ export default function Contact() {
                     </section>
                 </div>
             </main>
+
+            {settings.google_maps_embed && (
+                <section className="border-t border-black/5 dark:border-white/10">
+                    <div className="site-container py-14 md:py-20">
+                        <div className="mb-8">
+                            <p className="mb-3 text-xs font-bold tracking-[0.2em] text-[#e8590c] uppercase">Find us</p>
+                            <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">We&apos;re on the map.</h2>
+                        </div>
+                        <div className="overflow-hidden rounded-2xl border border-black/5 shadow-sm dark:border-white/10">
+                            <iframe
+                                src={settings.google_maps_embed}
+                                width="100%"
+                                height="420"
+                                style={{ border: 0 }}
+                                allowFullScreen
+                                loading="lazy"
+                                referrerPolicy="no-referrer-when-downgrade"
+                                title="Gym location"
+                            />
+                        </div>
+                    </div>
+                </section>
+            )}
 
             <FrontendFooter />
         </div>

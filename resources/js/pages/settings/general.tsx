@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from 'sonner';
-import { Facebook, Instagram, Linkedin, Twitter } from 'lucide-react';
+import { Facebook, Instagram, Linkedin, MapPin, Twitter } from 'lucide-react';
 import { type BreadcrumbItem } from '@/types';
 
 const breadcrumbs: BreadcrumbItem[] = [
@@ -39,6 +39,7 @@ export default function General({ settings }: Props) {
         social_instagram: settings.social_instagram || '',
         social_twitter: settings.social_twitter || '',
         social_linkedin: settings.social_linkedin || '',
+        google_maps_embed: settings.google_maps_embed || '',
     });
 
     const submit: FormEventHandler = (e) => {
@@ -222,6 +223,44 @@ export default function General({ settings }: Props) {
                                 />
                                 {errors.social_linkedin && <p className="text-sm text-destructive">{errors.social_linkedin}</p>}
                             </div>
+                        </CardContent>
+                    </Card>
+
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Google Maps</CardTitle>
+                            <CardDescription>
+                                Paste your Google Business listing embed URL. Go to Google Maps → your business → Share → Embed a map → copy the <code>src</code> URL from the iframe.
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent className="space-y-4">
+                            <div className="space-y-2">
+                                <Label htmlFor="google_maps_embed" className="flex items-center gap-2">
+                                    <MapPin className="h-4 w-4" /> Embed URL
+                                </Label>
+                                <Input
+                                    id="google_maps_embed"
+                                    type="url"
+                                    placeholder="https://www.google.com/maps/embed?pb=..."
+                                    value={data.google_maps_embed}
+                                    onChange={(e) => setData('google_maps_embed', e.target.value)}
+                                />
+                                {errors.google_maps_embed && <p className="text-sm text-destructive">{errors.google_maps_embed}</p>}
+                            </div>
+                            {data.google_maps_embed && (
+                                <div className="overflow-hidden rounded-lg border border-black/10">
+                                    <iframe
+                                        src={data.google_maps_embed}
+                                        width="100%"
+                                        height="220"
+                                        style={{ border: 0 }}
+                                        allowFullScreen
+                                        loading="lazy"
+                                        referrerPolicy="no-referrer-when-downgrade"
+                                        title="Google Maps preview"
+                                    />
+                                </div>
+                            )}
                         </CardContent>
                     </Card>
 

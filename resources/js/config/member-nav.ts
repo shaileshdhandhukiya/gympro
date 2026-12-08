@@ -20,8 +20,8 @@ export const memberNavItems: NavItem[] = [
         icon: Calendar,
     },
     {
-        title: 'My plan',
-        href: '/member/my-plan',
+        title: 'Workout Plan',
+        href: '/member/workout-plan',
         icon: Dumbbell,
     },
     {

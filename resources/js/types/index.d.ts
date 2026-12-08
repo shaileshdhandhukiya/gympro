@@ -274,39 +274,23 @@ export interface WorkoutPlanListItem {
     updated_at: string;
 }
 
-export interface MemberWorkoutExercise {
-    id: number;
-    order: number;
+export interface MemberWeeklyWorkoutExercise {
     name: string;
-    muscle_group: string;
     sets: number;
     reps: string;
     weight_kg: number;
-    rest_sec: number;
 }
 
-export interface MemberWorkoutDay {
-    id: number;
+export interface MemberWeeklyWorkoutDay {
     day_of_week: number;
     type: 'workout' | 'rest';
     title: string;
     focus: string | null;
     estimated_minutes: number;
-    exercises: MemberWorkoutExercise[];
+    exercises: MemberWeeklyWorkoutExercise[];
 }
 
-export interface MemberWorkoutPlan {
+export interface MemberWeeklyWorkoutPlan {
     name: string;
-    starts_on: string | null;
-    days: MemberWorkoutDay[];
-    completed_days: number[];
-    completed_summaries: MemberWorkoutSummary[];
-}
-
-export interface MemberWorkoutSummary {
-    day_of_week: number;
-    total_sets: number;
-    total_volume_kg: number;
-    duration_seconds: number | null;
-    completed_at: string;
+    days: MemberWeeklyWorkoutDay[];
 }

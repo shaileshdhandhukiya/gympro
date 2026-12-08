@@ -50,15 +50,12 @@ Route::middleware(['auth', 'verified', 'throttle:60,1'])->group(function () {
     Route::get('member/attendance', [MemberDashboardController::class, 'attendance'])->name('member.attendance');
     Route::get('member/orders', [MemberDashboardController::class, 'orders'])->name('member.orders');
     Route::get('member/plans', [MemberPlanController::class, 'index'])->name('member.plans');
-    Route::get('member/workout-plan', [MemberDashboardController::class, 'weeklyWorkoutPlan'])
+    Route::get('member/workout-plan', [MemberDashboardController::class, 'workoutPlan'])
         ->middleware('can:view_member_dashboard')
         ->name('member.workout-plan');
-    Route::get('member/my-plan', [MemberDashboardController::class, 'myPlan'])
+    Route::get('member/weekly-workout-plan', [MemberDashboardController::class, 'dashboardWorkoutPlan'])
         ->middleware('can:view_member_dashboard')
-        ->name('member.my-plan');
-    Route::post('member/workout-logs', [MemberDashboardController::class, 'storeWorkoutLog'])
-        ->middleware('can:view_member_dashboard')
-        ->name('member.workout-logs.store');
+        ->name('member.weekly-workout-plan');
     Route::get('member/plans/{plan}/checkout', [\App\Http\Controllers\PhonePePaymentController::class, 'checkout'])->name('member.plans.checkout');
     Route::get('member/plans/{plan}/pay', [\App\Http\Controllers\PhonePePaymentController::class, 'initiatePayment'])->name('member.plans.pay');
     // Browser return after payment — read-only, shows status only

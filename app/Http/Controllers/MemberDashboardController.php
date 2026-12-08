@@ -2,24 +2,21 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\WorkoutLogRequest;
 use App\Models\Attendance;
 use App\Models\Member;
 use App\Models\Payment;
 use App\Models\Subscription;
-use App\Models\WorkoutLog;
 use App\Models\WorkoutPlan;
+use App\Models\WorkoutPlanDay;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 
 class MemberDashboardController extends Controller
 {
-    public function weeklyWorkoutPlan()
+    public function dashboardWorkoutPlan()
     {
         $member = $this->authenticatedMember();
         $plan = $this->currentWorkoutPlan($member);
@@ -27,134 +24,35 @@ class MemberDashboardController extends Controller
         if (! $plan) {
             return response('null', 200, ['Content-Type' => 'application/json']);
         }
-        Gate::authorize('view', $plan);
 
-        $now = CarbonImmutable::now(config('app.timezone'));
-        $weekStart = $now->startOfWeek(Carbon::MONDAY);
-        $weekEnd = $weekStart->addWeek();
-        $completedLogs = WorkoutLog::query()
-            ->where('member_id', $member->id)
-            ->whereHas('planDay', fn ($query) => $query->where('plan_id', $plan->id))
-            ->where('completed_at', '>=', $weekStart)
-            ->where('completed_at', '<', $weekEnd)
-            ->with(['planDay:id,plan_id,day_of_week', 'sets'])
-            ->get()
-            ->sortByDesc('completed_at')
-            ->values();
-        $completedDays = $completedLogs
-            ->pluck('planDay.day_of_week')
-            ->unique()
-            ->sort()
-            ->values();
-        $completedSummaries = $completedLogs
-            ->unique(fn ($log) => $log->planDay->day_of_week)
-            ->map(fn ($log) => [
-                'day_of_week' => $log->planDay->day_of_week,
-                'total_sets' => $log->sets->count(),
-                'total_volume_kg' => round($log->sets->sum(
-                    fn ($set) => (float) $set->weight_kg * $set->reps
-                ), 2),
-                'duration_seconds' => $log->duration_seconds,
-                'completed_at' => $log->completed_at->toIso8601String(),
-            ])
-            ->values();
+        Gate::authorize('view', $plan);
 
         return response()->json([
             'name' => $plan->name,
-            'starts_on' => $plan->starts_on?->format('Y-m-d'),
             'days' => $plan->days->map(fn ($day) => [
-                'id' => $day->id,
                 'day_of_week' => $day->day_of_week,
                 'type' => $day->type,
                 'title' => $day->title,
                 'focus' => $day->focus,
-                'estimated_minutes' => round($day->exercises->sum(
-                    fn ($item) => $item->sets * (45 + $item->rest_seconds)
-                ) / 60, 1),
+                'estimated_minutes' => $this->estimatedMinutes($day),
                 'exercises' => $day->exercises->map(fn ($item) => [
-                    'id' => $item->id,
-                    'order' => $item->position,
                     'name' => $item->exercise->name,
-                    'muscle_group' => $item->exercise->muscle_group,
                     'sets' => $item->sets,
                     'reps' => $item->reps,
                     'weight_kg' => (float) $item->weight_kg,
-                    'rest_sec' => $item->rest_seconds,
                 ])->values(),
             ])->values(),
-            'completed_days' => $completedDays,
-            'completed_summaries' => $completedSummaries,
         ]);
     }
 
-    public function myPlan()
+    public function workoutPlan()
     {
         $this->authenticatedMember();
         $today = CarbonImmutable::now(config('app.timezone'));
 
-        return Inertia::render('member/MyPlan', [
+        return Inertia::render('member/WorkoutPlan', [
             'today' => $today->toDateString(),
-            'todayDayOfWeek' => $today->dayOfWeekIso,
         ]);
-    }
-
-    public function storeWorkoutLog(WorkoutLogRequest $request)
-    {
-        $member = $this->authenticatedMember();
-        $plan = $this->currentWorkoutPlan($member);
-        if (! $plan) {
-            throw ValidationException::withMessages([
-                'workout_plan_day_id' => 'No current workout plan is assigned to this member.',
-            ]);
-        }
-        Gate::authorize('view', $plan);
-
-        $validated = $request->validated();
-        $day = $plan->days()
-            ->with('exercises')
-            ->whereKey($validated['workout_plan_day_id'])
-            ->first();
-        if (! $day) {
-            throw ValidationException::withMessages([
-                'workout_plan_day_id' => 'This workout day is not part of your current plan.',
-            ]);
-        }
-
-        $planExercises = $day->exercises->keyBy('id');
-        foreach ($validated['sets'] as $index => $set) {
-            $planExercise = $planExercises->get($set['plan_exercise_id']);
-            if (! $planExercise || $set['set_number'] > $planExercise->sets) {
-                throw ValidationException::withMessages([
-                    "sets.{$index}.plan_exercise_id" => 'The set does not belong to this workout day.',
-                ]);
-            }
-        }
-
-        $log = DB::transaction(function () use ($validated, $member, $day): WorkoutLog {
-            $log = WorkoutLog::create([
-                'member_id' => $member->id,
-                'workout_plan_day_id' => $day->id,
-                'completed_at' => CarbonImmutable::now(config('app.timezone')),
-                'duration_seconds' => $validated['duration_seconds'] ?? null,
-            ]);
-
-            foreach ($validated['sets'] as $set) {
-                $log->sets()->create([
-                    'plan_exercise_id' => $set['plan_exercise_id'],
-                    'set_number' => $set['set_number'],
-                    'reps' => $set['reps'],
-                    'weight_kg' => $set['weight_kg'],
-                ]);
-            }
-
-            return $log;
-        });
-
-        return response()->json([
-            'id' => $log->id,
-            'completed_at' => $log->completed_at->toIso8601String(),
-            'duration_seconds' => $log->duration_seconds,
-        ], 201);
     }
 
     public function index()
@@ -228,7 +126,7 @@ class MemberDashboardController extends Controller
             'attendanceThisMonth' => $attendanceThisMonth,
             'lastCheckIn' => $lastCheckIn,
             'recentPayments' => $recentPayments,
-            'todayDayOfWeek' => $today->dayOfWeekIso,
+            'today' => $today->toDateString(),
         ]);
     }
 
@@ -381,5 +279,12 @@ class MemberDashboardController extends Controller
             ->orderByDesc('id')
             ->with(['days.exercises.exercise'])
             ->first();
+    }
+
+    private function estimatedMinutes(WorkoutPlanDay $day): float
+    {
+        return round($day->exercises->sum(
+            fn ($item) => $item->sets * (45 + $item->rest_seconds)
+        ) / 60, 1);
     }
 }

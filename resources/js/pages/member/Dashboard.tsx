@@ -1,4 +1,4 @@
-import TodaysWorkoutCard from '@/components/member/todays-workout-card';
+import TodayWorkoutPlanCard from '@/components/member/today-workout-plan-card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -41,7 +41,7 @@ interface Props extends PageProps {
     attendanceThisMonth: number;
     lastCheckIn: Attendance | null;
     recentPayments: Payment[];
-    todayDayOfWeek: number;
+    today: string;
 }
 
 export default function Dashboard({
@@ -52,7 +52,7 @@ export default function Dashboard({
     attendanceThisMonth,
     lastCheckIn,
     recentPayments,
-    todayDayOfWeek,
+    today,
 }: Props) {
     const [processing, setProcessing] = useState(false);
     const [showCheckoutDialog, setShowCheckoutDialog] = useState(false);
@@ -167,7 +167,7 @@ export default function Dashboard({
                     </div>
                 </div>
 
-                <TodaysWorkoutCard todayDayOfWeek={todayDayOfWeek} />
+                <TodayWorkoutPlanCard today={today} />
 
                 {/* Check-in & Membership Status - Side by Side */}
                 <div className="grid gap-6 md:grid-cols-2">

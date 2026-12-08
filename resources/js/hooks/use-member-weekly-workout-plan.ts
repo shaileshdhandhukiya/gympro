@@ -1,8 +1,8 @@
-import { MemberWorkoutPlan } from '@/types';
+import { MemberWeeklyWorkoutPlan } from '@/types';
 import { useCallback, useEffect, useState } from 'react';
 
-export function useMemberWorkoutPlan() {
-    const [plan, setPlan] = useState<MemberWorkoutPlan | null>(null);
+export function useMemberWeeklyWorkoutPlan() {
+    const [plan, setPlan] = useState<MemberWeeklyWorkoutPlan | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
@@ -11,17 +11,18 @@ export function useMemberWorkoutPlan() {
         setError(null);
 
         try {
-            const response = await fetch('/member/workout-plan', {
+            const response = await fetch('/member/weekly-workout-plan', {
                 headers: { Accept: 'application/json' },
                 signal,
             });
             if (!response.ok) {
                 throw new Error(
-                    'Unable to load your workout plan. Please try again.',
+                    "Unable to load this week's workout plan. Please try again.",
                 );
             }
 
-            const data = (await response.json()) as MemberWorkoutPlan | null;
+            const data =
+                (await response.json()) as MemberWeeklyWorkoutPlan | null;
             setPlan(data);
         } catch (caught) {
             if (
@@ -33,7 +34,7 @@ export function useMemberWorkoutPlan() {
             setError(
                 caught instanceof Error
                     ? caught.message
-                    : 'Unable to load your workout plan. Please try again.',
+                    : "Unable to load this week's workout plan. Please try again.",
             );
         } finally {
             if (!signal?.aborted) {

@@ -27,7 +27,7 @@ Route::middleware('auth')->group(function () {
     Route::get('settings/two-factor', [TwoFactorAuthenticationController::class, 'show'])
         ->name('two-factor.show');
 
-    Route::get('settings/notifications', [NotificationSettingController::class, 'index'])->name('notifications.index');
-    Route::post('settings/notifications', [NotificationSettingController::class, 'update'])->name('notifications.update');
-    Route::post('settings/notifications/test', [NotificationSettingController::class, 'test'])->name('notifications.test');
+    Route::get('settings/notifications', [NotificationSettingController::class, 'index'])->name('settings.notifications.index');
+    Route::post('settings/notifications', [NotificationSettingController::class, 'update'])->name('settings.notifications.update');
+    Route::post('settings/notifications/test', [NotificationSettingController::class, 'test'])->name('settings.notifications.test');
 });
